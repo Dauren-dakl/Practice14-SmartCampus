@@ -24,3 +24,12 @@ it('prevents callers from changing the booking fixture', () => {
   expect(Reflect.set(BOOKINGS, 'length', 0)).toBe(false);
   expect(evaluateRequest({ start: 630, duration: 60, blocked: false }).reasonCode).toBe('OVERLAP');
 });
+
+it('explains a 121-minute request without reporting availability', () => {
+  const result = evaluateRequest({ start: '720', duration: '121', blocked: false });
+  expect(result.reasonCode).toBe('INVALID_DURATION');
+  expect(result.availability).toBe(false);
+  expect(result.message).toContain('Requested duration: 121 minutes');
+  expect(result.message).toContain('Maximum: 120 minutes');
+  expect(result.message).toContain('Enter 1–120 minutes');
+});
