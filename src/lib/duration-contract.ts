@@ -31,7 +31,13 @@ export function evaluateRequest(value: unknown): Outcome {
   const input = value as Partial<RequestInput>;
   const start = integer(input.start), duration = integer(input.duration);
   if (start === null || start < 0 || start > 1439) return outcome('INVALID_START');
-  if (duration === null || duration <= 0 || duration > 120) return outcome('INVALID_DURATION');
+  if (duration !== null && duration > 120) {
+    return {
+      ...outcome('INVALID_DURATION'),
+      message: `Requested duration: ${duration} minutes. Maximum: 120 minutes. Enter 1–120 minutes and try again.`,
+    };
+  }
+  if (duration === null || duration <= 0) return outcome('INVALID_DURATION');
   if (start + duration > 1440) return outcome('DAY_END_EXCEEDED');
   if (start <= NOW) return outcome('PAST_START');
   if (typeof input.blocked !== 'boolean') return outcome('INVALID_BLOCKED');
